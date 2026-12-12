@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: obitalfm
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${DATABASE_HOST:localhost}:${DATABASE_PORT:5432}/${DATABASE_NAME:orbitalfm}
+    username: ${DATABASE_USER:postgres}
+    password: ${DATABASE_PASSWORD:}
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    use-actual-param-name: true
+    cache-enabled: true
+    local-cache-scope: session
+  type-aliases-package: com.saw.obitalfm.model
+  mapper-locations: classpath*:/mapper/**/*.xml
+  global-config:
+    db-config:
+      id-type: auto

@@ -1,0 +1,10 @@
+databaseChangeLog:
+    - include:
+        file: schema/schema-root.yaml
+        relativeToChangelogFile: true
+    - include:
+        file: module/module-root.yaml
+        relativeToChangelogFile: true
+    - include:
+        file: dml/dml-root.yaml
+        relativeToChangelogFile: true
