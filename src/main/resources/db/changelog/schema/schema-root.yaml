@@ -6,7 +6,13 @@ databaseChangeLog:
       file: create_states_table.sql
       relativeToChangelogFile: true
   - include:
+      file: alter_states_add_audit_and_fk.sql
+      relativeToChangelogFile: true
+  - include:
       file: create_cities_table.sql
+      relativeToChangelogFile: true
+  - include:
+      file: alter_cities_add_radio_count.sql
       relativeToChangelogFile: true
   - include:
       file: create_languages_table.sql

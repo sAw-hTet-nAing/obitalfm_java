@@ -24,6 +24,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     // Validation
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+    // OpenAPI / Swagger UI (Spring Boot 4.x requires springdoc v3)
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
 
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     //MyBatis + PostgreSQL (database access & SQL mappers)

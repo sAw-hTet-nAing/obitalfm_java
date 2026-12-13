@@ -11,5 +11,9 @@ import java.util.List;
 @Mapper
 public interface CountryMapper extends BaseMapper<Country> {
 
-    List<Country> getAll(@Param("search") String search, @Param("pageRequest") PageRequest pageRequest);
+    List<Country> getAll(@Param("search") String search, @Param("page") PageRequest page);
+
+    int countAll(@Param("search") String search);
+
+   
 }

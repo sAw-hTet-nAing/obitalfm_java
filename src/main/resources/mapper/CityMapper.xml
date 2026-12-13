@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saw.obitalfm.mapper.CityMapper">
+    <sql id="cityFilter">
+        <where>
+            <if test="stateId != null">
+                AND state_id = #{stateId}
+            </if>
+            <if test="search != null and !search.isEmpty()">
+                AND (LOWER(name) LIKE CONCAT('%', #{search}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <update id="refreshRadioCounts">
+        WITH counts AS (
+            SELECT city_external_id,
+                COUNT(*) AS radio_count
+            FROM stations
+            WHERE is_active = TRUE
+                AND city_external_id IS NOT NULL
+            GROUP BY city_external_id
+        )
+        UPDATE cities c
+        SET radio_count = COALESCE(counts.radio_count, 0),
+            updated_at = NOW()
+        FROM cities c2
+        LEFT JOIN counts ON counts.city_external_id = c2.external_id
+        WHERE c.id = c2.id
+            AND c.radio_count IS DISTINCT
+        FROM COALESCE(counts.radio_count, 0);
+    </update>
+
+    <select id="getAllCitiesByStateId" resultType="com.saw.obitalfm.model.City">
+        SELECT *
+        FROM cities <include refid="cityFilter"/>
+        ORDER BY
+        <choose>
+            <when test="page.orderBy == 'name'">
+                name
+            </when>
+            <otherwise>
+                name
+            </otherwise>
+        </choose>
+        <choose>
+            <when test="page.orderDir != null and page.orderDir.name() == 'DESC'">
+                DESC
+            </when>
+            <otherwise>
+                ASC
+            </otherwise>
+        </choose>
+        LIMIT #{page.size}
+        OFFSET #{page.offset}
+    </select>
+
+    <select id="countAllCitiesByStateId" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM cities <include refid="cityFilter"/>
+    </select>
+</mapper>
