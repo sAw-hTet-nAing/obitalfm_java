@@ -21,3 +21,9 @@ mybatis-plus:
   global-config:
     db-config:
       id-type: auto
+
+rapidapi:
+  key: ${RAPID_API_KEY}
+  host: ${RAPID_API_HOST}
+  base-url: https://${RAPID_API_HOST}
+  rate-limit-delay-ms: 250

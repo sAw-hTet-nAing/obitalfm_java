@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saw.obitalfm.mapper.StationMapper">
+
+    <sql id="stationFilter">
+        <where>
+            s.is_active = TRUE
+            <if test="search != null and !search.isEmpty()">
+                AND (
+                    LOWER(s.name) LIKE CONCAT('%', #{search}, '%')
+                    OR LOWER(s.clean_name) LIKE CONCAT('%', #{search}, '%')
+                    OR LOWER(s.also_known_as) LIKE CONCAT('%', #{search}, '%')
+                )
+            </if>
+            <if test="countryCode != null and !countryCode.isEmpty()">
+                AND LOWER(s.country_code) = #{countryCode}
+            </if>
+            <if test="cityExternalId != null">
+                AND s.city_external_id = #{cityExternalId}
+            </if>
+            <if test="genre != null and !genre.isEmpty()">
+                AND LOWER(s.genre_text) LIKE CONCAT('%', #{genre}, '%')
+            </if>
+            <if test="languageCode != null and !languageCode.isEmpty()">
+                AND EXISTS (
+                    SELECT 1
+                    FROM station_languages sl
+                    WHERE sl.station_id = s.id
+                      AND LOWER(sl.language_code) = #{languageCode}
+                )
+            </if>
+        </where>
+    </sql>
+
+    <sql id="nearbyFilter">
+        <where>
+            s.is_active = TRUE
+            AND s.latitude IS NOT NULL
+            AND s.longitude IS NOT NULL
+            AND s.latitude BETWEEN #{minLat} AND #{maxLat}
+            AND s.longitude BETWEEN #{minLon} AND #{maxLon}
+            AND (
+                6371.0 * acos(LEAST(1.0, GREATEST(-1.0,
+                    cos(radians(#{latitude})) * cos(radians(s.latitude))
+                    * cos(radians(s.longitude) - radians(#{longitude}))
+                    + sin(radians(#{latitude})) * sin(radians(s.latitude))
+                )))
+            ) &lt;= #{radiusKm}
+        </where>
+    </sql>
+
+    <select id="getAll" resultType="com.saw.obitalfm.model.Station">
+        SELECT s.*
+        FROM stations s
+        <include refid="stationFilter"/>
+        ORDER BY
+        <choose>
+            <when test="page.orderBy == 'name'">
+                s.name
+            </when>
+            <when test="page.orderBy == 'globalPopularity'">
+                s.global_popularity
+            </when>
+            <when test="page.orderBy == 'cityName'">
+                s.city_name
+            </when>
+            <when test="page.orderBy == 'countryCode'">
+                s.country_code
+            </when>
+            <otherwise>
+                s.id
+            </otherwise>
+        </choose>
+        <choose>
+            <when test="page.orderDir != null and page.orderDir.name() == 'DESC'">
+                DESC
+            </when>
+            <otherwise>
+                ASC
+            </otherwise>
+        </choose>
+        LIMIT #{page.size}
+        OFFSET #{page.offset}
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*)
+        FROM stations s
+        <include refid="stationFilter"/>
+    </select>
+
+    <select id="getLeaderboard" resultType="com.saw.obitalfm.model.Station">
+        SELECT s.*
+        FROM stations s
+        <if test="countryCode != null and !countryCode.isEmpty()">
+            INNER JOIN station_country_popularity scp
+                ON scp.station_id = s.id
+               AND LOWER(scp.country_code) = #{countryCode}
+        </if>
+        WHERE s.is_active = TRUE
+        ORDER BY
+        <if test="countryCode != null and !countryCode.isEmpty()">
+            scp.popularity_score DESC,
+        </if>
+        s.global_popularity DESC,
+        s.id ASC
+        LIMIT #{page.size}
+        OFFSET #{page.offset}
+    </select>
+
+    <select id="countLeaderboard" resultType="int">
+        SELECT COUNT(*)
+        FROM stations s
+        <if test="countryCode != null and !countryCode.isEmpty()">
+            INNER JOIN station_country_popularity scp
+                ON scp.station_id = s.id
+               AND LOWER(scp.country_code) = #{countryCode}
+        </if>
+        WHERE s.is_active = TRUE
+    </select>
+
+    <select id="getNearby" resultType="com.saw.obitalfm.model.Station">
+        SELECT s.*
+        FROM stations s
+        <include refid="nearbyFilter"/>
+        ORDER BY (
+            6371.0 * acos(LEAST(1.0, GREATEST(-1.0,
+                cos(radians(#{latitude})) * cos(radians(s.latitude))
+                * cos(radians(s.longitude) - radians(#{longitude}))
+                + sin(radians(#{latitude})) * sin(radians(s.latitude))
+            )))
+        ) ASC,
+        s.id ASC
+        LIMIT #{page.size}
+        OFFSET #{page.offset}
+    </select>
+
+    <select id="countNearby" resultType="int">
+        SELECT COUNT(*)
+        FROM stations s
+        <include refid="nearbyFilter"/>
+    </select>
+
+    <select id="getById" resultType="com.saw.obitalfm.model.Station">
+        SELECT *
+        FROM stations
+        WHERE id = #{id}
+    </select>
+
+    <select id="getLanguagesByStationId" resultType="com.saw.obitalfm.model.StationLanguage">
+        SELECT station_id, language_code, language_name
+        FROM station_languages
+        WHERE station_id = #{stationId}
+        ORDER BY language_name ASC
+    </select>
+
+</mapper>

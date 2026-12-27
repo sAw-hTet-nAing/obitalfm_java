@@ -15,5 +15,5 @@ public interface CountryMapper extends BaseMapper<Country> {
 
     int countAll(@Param("search") String search);
 
-   
+    int upsert(@Param("country") Country country);
 }

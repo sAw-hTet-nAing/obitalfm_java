@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.saw.obitalfm.mapper.StationStreamMapper">
+
+    <select id="getByStationId" resultType="com.saw.obitalfm.model.StationStream">
+        SELECT *
+        FROM station_streams
+        WHERE station_id = #{stationId}
+        ORDER BY
+        <choose>
+            <when test="page.orderBy == 'bitrate'">
+                bitrate
+            </when>
+            <when test="page.orderBy == 'works'">
+                works
+            </when>
+            <otherwise>
+                id
+            </otherwise>
+        </choose>
+        <choose>
+            <when test="page.orderDir != null and page.orderDir.name() == 'DESC'">
+                DESC
+            </when>
+            <otherwise>
+                ASC
+            </otherwise>
+        </choose>
+        LIMIT #{page.size}
+        OFFSET #{page.offset}
+    </select>
+
+    <select id="countByStationId" resultType="int">
+        SELECT COUNT(*)
+        FROM station_streams
+        WHERE station_id = #{stationId}
+    </select>
+
+    <select id="getAllByStationId" resultType="com.saw.obitalfm.model.StationStream">
+        SELECT *
+        FROM station_streams
+        WHERE station_id = #{stationId}
+        ORDER BY works DESC, bitrate DESC, id ASC
+    </select>
+
+</mapper>

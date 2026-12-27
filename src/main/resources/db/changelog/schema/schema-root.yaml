@@ -3,6 +3,9 @@ databaseChangeLog:
       file: create_countries_table.sql
       relativeToChangelogFile: true
   - include:
+      file: alter_countries_nullable_code.sql
+      relativeToChangelogFile: true
+  - include:
       file: create_states_table.sql
       relativeToChangelogFile: true
   - include:

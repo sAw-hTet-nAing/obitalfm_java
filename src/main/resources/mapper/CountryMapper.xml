@@ -5,7 +5,10 @@
     <sql id="countryFilter">
         <where>
             <if test="search !=null and !search.isEmpty()">
-                AND (LOWER(name) LIKE CONCAT('%', #{search}, '%') OR LOWER(code) LIKE CONCAT('%', #{search}, '%'))
+                AND (
+                    LOWER(name) LIKE CONCAT('%', #{search}, '%')
+                    OR LOWER(code) LIKE CONCAT('%', #{search}, '%')
+                )
             </if>
         </where>
     </sql>
@@ -45,4 +48,23 @@
         SELECT COUNT(*)
         FROM countries <include refid="countryFilter"/>
     </select>
+
+    <insert id="upsert" parameterType="com.saw.obitalfm.model.Country">
+        INSERT INTO countries (
+            external_id, name, code, use_state_in_city_name, radio_count, source_created_at,
+            source_updated_at, updated_at
+        )
+        VALUES (
+            #{country.externalId}, #{country.name}, #{country.code},
+            COALESCE(#{country.useStateInCityName}, FALSE), COALESCE(#{country.radioCount}, 0),
+            COALESCE(#{country.sourceCreatedAt}, now()), #{country.sourceUpdatedAt}, now()
+        ) ON CONFLICT(external_id) DO
+        UPDATE
+        SET name = EXCLUDED.name,
+            code = EXCLUDED.code,
+            use_state_in_city_name = EXCLUDED.use_state_in_city_name,
+            radio_count = EXCLUDED.radio_count,
+            source_updated_at = EXCLUDED.source_updated_at,
+            updated_at = now()
+    </insert>
 </mapper>

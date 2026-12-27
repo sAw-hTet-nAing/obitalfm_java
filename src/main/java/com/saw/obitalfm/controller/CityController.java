@@ -1,6 +1,6 @@
 package com.saw.obitalfm.controller;
 
-import com.saw.obitalfm.mapper.CityMapper;
+import com.saw.obitalfm.service.CityService;
 import com.saw.obitalfm.model.City;
 import com.saw.obitalfm.model.api.ApiPageResponse;
 import com.saw.obitalfm.model.dto.request.PageRequest;
@@ -21,7 +21,7 @@ import java.util.List;
 @Tag(name = "Cities", description = "Browse and search cities")
 @RequiredArgsConstructor
 public class CityController {
-    private final CityMapper cityMapper;
+    private final CityService cityService;
 
 
     @GetMapping("/{stateId}")
@@ -37,11 +37,11 @@ public class CityController {
 
     ) {
 
-        List<City> cities = cityMapper.getAllCitiesByStateId(
+        List<City> cities = cityService.getAllCitiesByStateId(
                 stateId, search, page
         );
 
-        int total = cityMapper.countAllCitiesByStateId(stateId, search);
+        int total = cityService.countAllCitiesByStateId(stateId, search);
         long totalPages = (total + page.getSize() - 1L) / page.getSize();
 
         ApiPageResponse<City> response = ApiPageResponse.<City>builder()
