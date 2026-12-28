@@ -50,4 +50,23 @@
         <include refid="genreFilter"/>
     </select>
 
+    <insert id="upsert" parameterType="com.saw.obitalfm.model.Genre">
+        INSERT INTO genres (
+            external_id, name, slug, radio_count,
+            source_created_at, source_updated_at, updated_at
+        )
+        VALUES (
+            #{genre.externalId}, #{genre.name}, #{genre.slug},
+            COALESCE(#{genre.radioCount}, 0),
+            COALESCE(#{genre.sourceCreatedAt}, now()),
+            #{genre.sourceUpdatedAt}, now()
+        )
+        ON CONFLICT (external_id) DO UPDATE SET
+            name = EXCLUDED.name,
+            slug = EXCLUDED.slug,
+            radio_count = EXCLUDED.radio_count,
+            source_updated_at = EXCLUDED.source_updated_at,
+            updated_at = now()
+    </insert>
+
 </mapper>

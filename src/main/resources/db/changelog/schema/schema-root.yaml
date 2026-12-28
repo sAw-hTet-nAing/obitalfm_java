@@ -12,6 +12,9 @@ databaseChangeLog:
       file: alter_states_add_audit_and_fk.sql
       relativeToChangelogFile: true
   - include:
+      file: alter_states_nullable_short_name.sql
+      relativeToChangelogFile: true
+  - include:
       file: create_cities_table.sql
       relativeToChangelogFile: true
   - include:

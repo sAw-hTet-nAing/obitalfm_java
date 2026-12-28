@@ -26,7 +26,7 @@
                     SELECT 1
                     FROM station_languages sl
                     WHERE sl.station_id = s.id
-                      AND LOWER(sl.language_code) = #{languageCode}
+                        AND LOWER(sl.language_code) = #{languageCode}
                 )
             </if>
         </where>
@@ -40,19 +40,24 @@
             AND s.latitude BETWEEN #{minLat} AND #{maxLat}
             AND s.longitude BETWEEN #{minLon} AND #{maxLon}
             AND (
-                6371.0 * acos(LEAST(1.0, GREATEST(-1.0,
-                    cos(radians(#{latitude})) * cos(radians(s.latitude))
-                    * cos(radians(s.longitude) - radians(#{longitude}))
-                    + sin(radians(#{latitude})) * sin(radians(s.latitude))
-                )))
+                6371.0 * acos(
+                    LEAST(
+                        1.0,
+                        GREATEST(
+                            -1.0,
+                            cos(radians(#{latitude})) * cos(radians(s.latitude)) * cos(
+                                radians(s.longitude) - radians(#{longitude})
+                            ) + sin(radians(#{latitude})) * sin(radians(s.latitude))
+                        )
+                    )
+                )
             ) &lt;= #{radiusKm}
         </where>
     </sql>
 
     <select id="getAll" resultType="com.saw.obitalfm.model.Station">
         SELECT s.*
-        FROM stations s
-        <include refid="stationFilter"/>
+        FROM stations s <include refid="stationFilter"/>
         ORDER BY
         <choose>
             <when test="page.orderBy == 'name'">
@@ -85,25 +90,23 @@
 
     <select id="countAll" resultType="int">
         SELECT COUNT(*)
-        FROM stations s
-        <include refid="stationFilter"/>
+        FROM stations s <include refid="stationFilter"/>
     </select>
 
     <select id="getLeaderboard" resultType="com.saw.obitalfm.model.Station">
         SELECT s.*
         FROM stations s
         <if test="countryCode != null and !countryCode.isEmpty()">
-            INNER JOIN station_country_popularity scp
-                ON scp.station_id = s.id
-               AND LOWER(scp.country_code) = #{countryCode}
+        INNER JOIN station_country_popularity scp ON scp.station_id = s.id
+            AND LOWER(scp.country_code) = #{countryCode}
         </if>
         WHERE s.is_active = TRUE
         ORDER BY
         <if test="countryCode != null and !countryCode.isEmpty()">
             scp.popularity_score DESC,
         </if>
-        s.global_popularity DESC,
-        s.id ASC
+            s.global_popularity DESC,
+            s.id
         LIMIT #{page.size}
         OFFSET #{page.offset}
     </select>
@@ -112,33 +115,36 @@
         SELECT COUNT(*)
         FROM stations s
         <if test="countryCode != null and !countryCode.isEmpty()">
-            INNER JOIN station_country_popularity scp
-                ON scp.station_id = s.id
-               AND LOWER(scp.country_code) = #{countryCode}
+        INNER JOIN station_country_popularity scp ON scp.station_id = s.id
+            AND LOWER(scp.country_code) = #{countryCode}
         </if>
         WHERE s.is_active = TRUE
     </select>
 
     <select id="getNearby" resultType="com.saw.obitalfm.model.Station">
         SELECT s.*
-        FROM stations s
-        <include refid="nearbyFilter"/>
+        FROM stations s <include refid="nearbyFilter"/>
         ORDER BY (
-            6371.0 * acos(LEAST(1.0, GREATEST(-1.0,
-                cos(radians(#{latitude})) * cos(radians(s.latitude))
-                * cos(radians(s.longitude) - radians(#{longitude}))
-                + sin(radians(#{latitude})) * sin(radians(s.latitude))
-            )))
-        ) ASC,
-        s.id ASC
+            6371.0 * acos(
+                LEAST(
+                    1.0,
+                    GREATEST(
+                        -1.0,
+                        cos(radians(#{latitude})) * cos(radians(s.latitude)) * cos(
+                            radians(s.longitude) - radians(#{longitude})
+                        ) + sin(radians(#{latitude})) * sin(radians(s.latitude))
+                    )
+                )
+            )
+        ),
+            s.id
         LIMIT #{page.size}
         OFFSET #{page.offset}
     </select>
 
     <select id="countNearby" resultType="int">
         SELECT COUNT(*)
-        FROM stations s
-        <include refid="nearbyFilter"/>
+        FROM stations s <include refid="nearbyFilter"/>
     </select>
 
     <select id="getById" resultType="com.saw.obitalfm.model.Station">
@@ -151,7 +157,63 @@
         SELECT station_id, language_code, language_name
         FROM station_languages
         WHERE station_id = #{stationId}
-        ORDER BY language_name ASC
+        ORDER BY language_name
     </select>
+
+    <insert id="upsert" useGeneratedKeys="true" keyProperty="station.id" keyColumn="id">
+        INSERT INTO stations (
+            external_id, name, slug, is_active, logo_url, dial_band, dial_value, dial_stripped,
+            clean_name, also_known_as, city_external_id, city_name, country_name, country_code,
+            location_text, latitude, longitude, genre_text, global_popularity, updated_at
+        )
+        VALUES (
+            #{station.externalId}, #{station.name}, #{station.slug},
+            COALESCE(#{station.isActive}, TRUE), #{station.logoUrl}, #{station.dialBand},
+            #{station.dialValue}, #{station.dialStripped}, #{station.cleanName},
+            #{station.alsoKnownAs}, #{station.cityExternalId}, #{station.cityName},
+            #{station.countryName}, #{station.countryCode}, #{station.locationText},
+            #{station.latitude}, #{station.longitude}, #{station.genreText},
+            COALESCE(#{station.globalPopularity}, 0), now()
+        ) ON CONFLICT(external_id) DO
+        UPDATE
+        SET name = EXCLUDED.name,
+            slug = EXCLUDED.slug,
+            is_active = EXCLUDED.is_active,
+            logo_url = EXCLUDED.logo_url,
+            dial_band = EXCLUDED.dial_band,
+            dial_value = EXCLUDED.dial_value,
+            dial_stripped = EXCLUDED.dial_stripped,
+            clean_name = EXCLUDED.clean_name,
+            also_known_as = EXCLUDED.also_known_as,
+            city_external_id = EXCLUDED.city_external_id,
+            city_name = EXCLUDED.city_name,
+            country_name = EXCLUDED.country_name,
+            country_code = EXCLUDED.country_code,
+            location_text = EXCLUDED.location_text,
+            latitude = EXCLUDED.latitude,
+            longitude = EXCLUDED.longitude,
+            genre_text = EXCLUDED.genre_text,
+            global_popularity = EXCLUDED.global_popularity,
+            updated_at = now() RETURNING id
+    </insert>
+
+    <insert id="upsertLanguage">
+        INSERT INTO station_languages (station_id, language_code, language_name)
+        VALUES (#{lang.stationId}, #{lang.languageCode}, #{lang.languageName}) ON CONFLICT(
+            station_id, language_code
+        ) DO
+        UPDATE
+        SET language_name = EXCLUDED.language_name
+    </insert>
+
+    <insert id="upsertCountryPopularity">
+        INSERT INTO station_country_popularity (station_id, country_code, popularity_score)
+        VALUES (
+            #{popularity.stationId}, #{popularity.countryCode},
+            COALESCE(#{popularity.popularityScore}, 0)
+        ) ON CONFLICT(station_id, country_code) DO
+        UPDATE
+        SET popularity_score = EXCLUDED.popularity_score
+    </insert>
 
 </mapper>

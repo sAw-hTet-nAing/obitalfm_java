@@ -40,7 +40,32 @@
         SELECT *
         FROM station_streams
         WHERE station_id = #{stationId}
-        ORDER BY works DESC, bitrate DESC, id ASC
+        ORDER BY works DESC,
+            bitrate DESC,
+            id
     </select>
+
+    <insert id="upsert">
+        INSERT INTO station_streams (
+            station_id, external_stream_id, stream_url, is_https, protocol, codec, bitrate,
+            content_type, works, updated_at
+        )
+        VALUES (
+            #{stream.stationId}, #{stream.externalStreamId}, #{stream.streamUrl},
+            COALESCE(#{stream.isHttps}, FALSE), #{stream.protocol}, #{stream.codec},
+            COALESCE(#{stream.bitrate}, 0), #{stream.contentType}, COALESCE(#{stream.works}, TRUE),
+            now()
+        ) ON CONFLICT(external_stream_id) DO
+        UPDATE
+        SET station_id = EXCLUDED.station_id,
+            stream_url = EXCLUDED.stream_url,
+            is_https = EXCLUDED.is_https,
+            protocol = EXCLUDED.protocol,
+            codec = EXCLUDED.codec,
+            bitrate = EXCLUDED.bitrate,
+            content_type = EXCLUDED.content_type,
+            works = EXCLUDED.works,
+            updated_at = now()
+    </insert>
 
 </mapper>

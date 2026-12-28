@@ -19,4 +19,6 @@ public interface StationStreamMapper extends BaseMapper<StationStream> {
     int countByStationId(@Param("stationId") Long stationId);
 
     List<StationStream> getAllByStationId(@Param("stationId") Long stationId);
+
+    int upsert(@Param("stream") StationStream stream);
 }

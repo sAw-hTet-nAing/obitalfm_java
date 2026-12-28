@@ -9,7 +9,10 @@
                 AND country_id = #{countryId}
             </if>
             <if test="search != null and !search.isEmpty()">
-                AND (LOWER(full_name) LIKE CONCAT('%', #{search}, '%') OR LOWER(short_name) LIKE CONCAT('%', #{search}, '%'))
+                AND (
+                    LOWER(full_name) LIKE CONCAT('%', #{search}, '%')
+                    OR LOWER(short_name) LIKE CONCAT('%', #{search}, '%')
+                )
             </if>
         </where>
     </sql>
@@ -44,9 +47,29 @@
         LIMIT #{page.size}
         OFFSET #{page.offset}
     </select>
-    
+
     <select id="countAllStatesByCountryId" resultType="java.lang.Integer">
         SELECT COUNT(*)
         FROM states <include refid="stateFilter"/>
     </select>
+
+    <insert id="upsert" parameterType="com.saw.obitalfm.model.State">
+        INSERT INTO states (
+            external_id, country_id, full_name, short_name, country_name, radio_count,
+            source_created_at, source_updated_at, updated_at
+        )
+        VALUES (
+            #{state.externalId}, #{state.countryId}, #{state.fullName}, #{state.shortName},
+            #{state.countryName}, COALESCE(#{state.radioCount}, 0),
+            COALESCE(#{state.sourceCreatedAt}, now()), #{state.sourceUpdatedAt}, now()
+        ) ON CONFLICT(external_id) DO
+        UPDATE
+        SET country_id = EXCLUDED.country_id,
+            full_name = EXCLUDED.full_name,
+            short_name = EXCLUDED.short_name,
+            country_name = EXCLUDED.country_name,
+            radio_count = EXCLUDED.radio_count,
+            source_updated_at = EXCLUDED.source_updated_at,
+            updated_at = now()
+    </insert>
 </mapper>

@@ -16,4 +16,7 @@ public interface StateMapper extends BaseMapper<State> {
 
     int countAllStatesByCountryId(@Param("countryId") Long countryId, @Param("search") String search);
 
+
+    int upsert(@Param("state") State state);
+
 }

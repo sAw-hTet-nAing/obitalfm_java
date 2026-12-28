@@ -16,4 +16,6 @@ public interface CityMapper extends BaseMapper<City> {
     int countAllCitiesByStateId(@Param("stateId") Long stateId, @Param("search") String search);
 
     int refreshRadioCounts();
+
+    int upsert(@Param("city") City city);
 }

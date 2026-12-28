@@ -14,4 +14,6 @@ public interface LanguageMapper extends BaseMapper<Language> {
     List<Language> getAll(@Param("search") String search, @Param("page") PageRequest page);
 
     int countAll(@Param("search") String search);
+
+    int upsert(@Param("language") Language language);
 }

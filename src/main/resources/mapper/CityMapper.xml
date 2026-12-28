@@ -15,8 +15,7 @@
 
     <update id="refreshRadioCounts">
         WITH counts AS (
-            SELECT city_external_id,
-                COUNT(*) AS radio_count
+            SELECT city_external_id, COUNT(*) AS radio_count
             FROM stations
             WHERE is_active = TRUE
                 AND city_external_id IS NOT NULL
@@ -60,4 +59,26 @@
         SELECT COUNT(*)
         FROM cities <include refid="cityFilter"/>
     </select>
+
+    <insert id="upsert" parameterType="com.saw.obitalfm.model.City">
+        INSERT INTO cities (
+            external_id, state_id, name, latitude, longitude, state_name, country_name,
+            source_created_at, source_updated_at, updated_at
+        )
+        VALUES (
+            #{city.externalId}, #{city.stateId}, #{city.name}, #{city.latitude}, #{city.longitude},
+            #{city.stateName}, #{city.countryName}, #{city.sourceCreatedAt},
+            #{city.sourceUpdatedAt}, NOW()
+        ) ON CONFLICT(external_id) DO
+        UPDATE
+        SET state_id = EXCLUDED.state_id,
+            name = EXCLUDED.name,
+            latitude = EXCLUDED.latitude,
+            longitude = EXCLUDED.longitude,
+            state_name = EXCLUDED.state_name,
+            country_name = EXCLUDED.country_name,
+            source_created_at = EXCLUDED.source_created_at,
+            source_updated_at = EXCLUDED.source_updated_at,
+            updated_at = NOW()
+    </insert>
 </mapper>

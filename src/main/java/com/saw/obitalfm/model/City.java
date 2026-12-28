@@ -21,8 +21,8 @@ public class City {
     private Long stateId;
 
     private String name;
-    private String latitude;
-    private String longitude;
+    private Double latitude;
+    private Double longitude;
 
     private String stateName;
     private String countryName;

@@ -14,4 +14,6 @@ public interface GenreMapper extends BaseMapper<Genre> {
     List<Genre> getAll(@Param("search") String search, @Param("page") PageRequest page);
 
     int countAll(@Param("search") String search);
+
+    int upsert(@Param("genre") Genre genre);
 }

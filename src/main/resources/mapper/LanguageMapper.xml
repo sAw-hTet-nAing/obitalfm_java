@@ -50,4 +50,23 @@
         <include refid="languageFilter"/>
     </select>
 
+    <insert id="upsert" parameterType="com.saw.obitalfm.model.Language">
+        INSERT INTO languages (
+            external_id, name, code, radio_count,
+            source_created_at, source_updated_at, updated_at
+        )
+        VALUES (
+            #{language.externalId}, #{language.name}, #{language.code},
+            COALESCE(#{language.radioCount}, 0),
+            COALESCE(#{language.sourceCreatedAt}, now()),
+            #{language.sourceUpdatedAt}, now()
+        )
+        ON CONFLICT (external_id) DO UPDATE SET
+            name = EXCLUDED.name,
+            code = EXCLUDED.code,
+            radio_count = EXCLUDED.radio_count,
+            source_updated_at = EXCLUDED.source_updated_at,
+            updated_at = now()
+    </insert>
+
 </mapper>

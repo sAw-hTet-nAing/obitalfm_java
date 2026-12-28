@@ -60,4 +60,10 @@ public interface StationMapper extends BaseMapper<Station> {
     Station getById(@Param("id") Long id);
 
     List<StationLanguage> getLanguagesByStationId(@Param("stationId") Long stationId);
+
+    Long upsert(@Param("station") Station station);
+
+    int upsertLanguage(@Param("lang") StationLanguage lang);
+
+    int upsertCountryPopularity(@Param("popularity") com.saw.obitalfm.model.StationCountryPopularity popularity);
 }
