@@ -194,7 +194,7 @@
             longitude = EXCLUDED.longitude,
             genre_text = EXCLUDED.genre_text,
             global_popularity = EXCLUDED.global_popularity,
-            updated_at = now() RETURNING id
+            updated_at = now()
     </insert>
 
     <insert id="upsertLanguage">

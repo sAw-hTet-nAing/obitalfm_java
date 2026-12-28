@@ -66,8 +66,9 @@ public class StationIngestionService {
             List<RapidApiStationDto> items = response.getData();
             transactionTemplate.executeWithoutResult(status -> {
                 for (RapidApiStationDto dto : items) {
-                    Long stationId = stationMapper.upsert(toEntity(dto));
-                    upsertChildren(stationId, dto);
+                    Station station = toEntity(dto);
+                    stationMapper.upsert(station);
+                    upsertChildren(station.getId(), dto);
                 }
             });
             syncedCount += items.size();

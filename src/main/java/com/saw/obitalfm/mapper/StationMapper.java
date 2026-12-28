@@ -61,7 +61,7 @@ public interface StationMapper extends BaseMapper<Station> {
 
     List<StationLanguage> getLanguagesByStationId(@Param("stationId") Long stationId);
 
-    Long upsert(@Param("station") Station station);
+    int upsert(@Param("station") Station station);
 
     int upsertLanguage(@Param("lang") StationLanguage lang);
 
