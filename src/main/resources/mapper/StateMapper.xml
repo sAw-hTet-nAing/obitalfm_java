@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.saw.obitalfm.mapper.StateMapper">
+<mapper namespace="com.saw.orbitalfm.mapper.StateMapper">
 
     <sql id="stateFilter">
         <where>
@@ -18,7 +18,7 @@
     </sql>
 
 
-    <select id="getAllStatesByCountryId" resultType="com.saw.obitalfm.model.State">
+    <select id="getAllStatesByCountryId" resultType="com.saw.orbitalfm.model.State">
         SELECT *
         FROM states <include refid="stateFilter"/>
         ORDER BY
@@ -53,7 +53,7 @@
         FROM states <include refid="stateFilter"/>
     </select>
 
-    <insert id="upsert" parameterType="com.saw.obitalfm.model.State">
+    <insert id="upsert" parameterType="com.saw.orbitalfm.model.State">
         INSERT INTO states (
             external_id, country_id, full_name, short_name, country_name, radio_count,
             source_created_at, source_updated_at, updated_at

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.saw.obitalfm.mapper.GenreMapper">
+<mapper namespace="com.saw.orbitalfm.mapper.GenreMapper">
 
     <sql id="genreFilter">
         <where>
@@ -13,7 +13,7 @@
         </where>
     </sql>
 
-    <select id="getAll" resultType="com.saw.obitalfm.model.Genre">
+    <select id="getAll" resultType="com.saw.orbitalfm.model.Genre">
         SELECT *
         FROM genres
         <include refid="genreFilter"/>
@@ -50,7 +50,7 @@
         <include refid="genreFilter"/>
     </select>
 
-    <insert id="upsert" parameterType="com.saw.obitalfm.model.Genre">
+    <insert id="upsert" parameterType="com.saw.orbitalfm.model.Genre">
         INSERT INTO genres (
             external_id, name, slug, radio_count,
             source_created_at, source_updated_at, updated_at

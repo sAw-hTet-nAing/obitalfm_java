@@ -6,7 +6,7 @@ plugins {
 
 group = 'com.saw'
 version = '0.0.1-SNAPSHOT'
-description = 'obitalfm'
+description = 'OrbitalFM — Global Internet Radio Backend API'
 
 java {
     toolchain {

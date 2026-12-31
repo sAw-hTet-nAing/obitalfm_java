@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.saw.obitalfm.mapper.StationStreamMapper">
+<mapper namespace="com.saw.orbitalfm.mapper.StationStreamMapper">
 
-    <select id="getByStationId" resultType="com.saw.obitalfm.model.StationStream">
+    <select id="getByStationId" resultType="com.saw.orbitalfm.model.StationStream">
         SELECT *
         FROM station_streams
         WHERE station_id = #{stationId}
@@ -36,7 +36,7 @@
         WHERE station_id = #{stationId}
     </select>
 
-    <select id="getAllByStationId" resultType="com.saw.obitalfm.model.StationStream">
+    <select id="getAllByStationId" resultType="com.saw.orbitalfm.model.StationStream">
         SELECT *
         FROM station_streams
         WHERE station_id = #{stationId}
