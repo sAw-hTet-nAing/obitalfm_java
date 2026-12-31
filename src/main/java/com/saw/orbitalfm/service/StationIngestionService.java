@@ -1,15 +1,15 @@
-package com.saw.obitalfm.service;
+package com.saw.orbitalfm.service;
 
-import com.saw.obitalfm.client.RapidApiClient;
-import com.saw.obitalfm.mapper.CityMapper;
-import com.saw.obitalfm.mapper.StationMapper;
-import com.saw.obitalfm.mapper.StationStreamMapper;
-import com.saw.obitalfm.model.Station;
-import com.saw.obitalfm.model.StationCountryPopularity;
-import com.saw.obitalfm.model.StationLanguage;
-import com.saw.obitalfm.model.StationStream;
-import com.saw.obitalfm.model.dto.external.RapidApiPageResponse;
-import com.saw.obitalfm.model.dto.external.RapidApiStationDto;
+import com.saw.orbitalfm.client.RapidApiClient;
+import com.saw.orbitalfm.mapper.CityMapper;
+import com.saw.orbitalfm.mapper.StationMapper;
+import com.saw.orbitalfm.mapper.StationStreamMapper;
+import com.saw.orbitalfm.model.Station;
+import com.saw.orbitalfm.model.StationCountryPopularity;
+import com.saw.orbitalfm.model.StationLanguage;
+import com.saw.orbitalfm.model.StationStream;
+import com.saw.orbitalfm.model.dto.external.RapidApiPageResponse;
+import com.saw.orbitalfm.model.dto.external.RapidApiStationDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
@@ -18,6 +18,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -105,13 +107,13 @@ public class StationIngestionService {
     private void upsertChildren(Long stationId, RapidApiStationDto dto) {
         if (dto.getStreams() != null) {
             for (RapidApiStationDto.StreamDto s : dto.getStreams()) {
-                if (s.getId() == null || s.getStreamUrl() == null || s.getStreamUrl().isBlank()) {
+                if (s.getId() == null || s.getUrl() == null || s.getUrl().isBlank()) {
                     continue;
                 }
                 stationStreamMapper.upsert(StationStream.builder()
                         .stationId(stationId)
                         .externalStreamId(s.getId())
-                        .streamUrl(s.getStreamUrl())
+                        .streamUrl(s.getUrl())
                         .isHttps(s.getIsHttps())
                         .protocol(s.getProtocol())
                         .codec(s.getCodec())
@@ -135,41 +137,50 @@ public class StationIngestionService {
             }
         }
 
-        if (dto.getCountryPopularity() != null) {
-            for (RapidApiStationDto.CountryPopularityDto cp : dto.getCountryPopularity()) {
-                if (cp.getCountryCode() == null || cp.getCountryCode().isBlank()) {
+        if (dto.getPopularity() != null && dto.getPopularity().getByCountry() != null) {
+            for (Map.Entry<String, Integer> entry : dto.getPopularity().getByCountry().entrySet()) {
+                String code = entry.getKey();
+                Integer score = entry.getValue();
+                if (code == null || code.isBlank() || score == null) {
                     continue;
                 }
                 stationMapper.upsertCountryPopularity(StationCountryPopularity.builder()
                         .stationId(stationId)
-                        .countryCode(cp.getCountryCode())
-                        .popularityScore(cp.getPopularityScore())
+                        .countryCode(code.trim().toUpperCase(Locale.ROOT))
+                        .popularityScore(score)
                         .build());
             }
         }
     }
 
     private Station toEntity(RapidApiStationDto dto) {
+        var dial = dto.getDial();
+        var aliases = dto.getAliases();
+        var loc = dto.getLocation();
+        var coords = loc != null ? loc.getCoordinates() : null;
+        var genre = dto.getGenre();
+        var pop = dto.getPopularity();
+
         return Station.builder()
                 .externalId(dto.getId())
                 .name(dto.getName())
                 .slug(dto.getSlug())
                 .isActive(dto.getIsActive())
-                .logoUrl(dto.getLogoUrl())
-                .dialBand(dto.getDialBand())
-                .dialValue(dto.getDialValue())
-                .dialStripped(dto.getDialStripped())
-                .cleanName(dto.getCleanName())
-                .alsoKnownAs(dto.getAlsoKnownAs())
-                .cityExternalId(dto.getCityId())
-                .cityName(dto.getCityName())
-                .countryName(dto.getCountryName())
-                .countryCode(dto.getCountryCode())
-                .locationText(dto.getLocationText())
-                .latitude(parseDouble(dto.getLatitude()))
-                .longitude(parseDouble(dto.getLongitude()))
-                .genreText(dto.getGenreText())
-                .globalPopularity(dto.getGlobalPopularity())
+                .logoUrl(dto.getLogo())
+                .dialBand(dial != null ? dial.getBand() : null)
+                .dialValue(dial != null ? dial.getDial() : null)
+                .dialStripped(dial != null ? dial.getDialStripped() : null)
+                .cleanName(aliases != null ? aliases.getCleanName() : null)
+                .alsoKnownAs(aliases != null ? aliases.getAlsoKnownAs() : null)
+                .cityExternalId(loc != null ? loc.getCityId() : null)
+                .cityName(loc != null ? loc.getCityName() : null)
+                .countryName(loc != null ? loc.getCountryName() : null)
+                .countryCode(loc != null ? loc.getCountryCode() : null)
+                .locationText(loc != null ? loc.getLocationText() : null)
+                .latitude(coords != null ? parseDouble(coords.getLatitude()) : null)
+                .longitude(coords != null ? parseDouble(coords.getLongitude()) : null)
+                .genreText(genre != null ? genre.getText() : null)
+                .globalPopularity(pop != null && pop.getGlobal() != null ? pop.getGlobal() : 0)
                 .build();
     }
 
