@@ -2,13 +2,15 @@
 
 > **High-performance Spring Boot REST API & ingestion engine for global internet radio discovery, 3D globe exploration, and live audio streaming.**
 
+![CI](https://github.com/sAw-hTet-nAing/obitalfm_java/actions/workflows/ci.yml/badge.svg?branch=main)
+![License: MIT](https://img.shields.io/badge/License-MIT-black)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0-6DB33F?logo=springboot&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
 ![MyBatis-Plus](https://img.shields.io/badge/MyBatis--Plus-3.5-D32F2F)
 ![Liquibase](https://img.shields.io/badge/Liquibase-Migrations-2962FF?logo=liquibase&logoColor=white)
 
-OrbitalFM Backend powers the **OrbitalFM** iOS & iPadOS radio client (and any web/mobile consumer). It ingests and normalizes global radio station catalogs into PostgreSQL using idempotent upserts and serves fast, indexed, paginated discovery APIs — including a **2-tier 3D Globe bounding-box API** with antimeridian support and guaranteed playable-stream filtering.
+OrbitalFM Backend powers the **[OrbitalFM iOS & iPadOS App](https://github.com/sAw-hTet-nAing/obitalfm_swift)** (and any web/mobile consumer). It ingests and normalizes global radio station catalogs into PostgreSQL using idempotent upserts and serves fast, indexed, paginated discovery APIs — including a **2-tier 3D Globe bounding-box API** with antimeridian support and guaranteed playable-stream filtering.
 
 ---
 
@@ -191,6 +193,14 @@ src/main/
     ├── db/changelog/    # Liquibase ordered SQL schema migrations
     └── mapper/          # MyBatis XML mappers
 ```
+
+---
+
+## Engineering Highlights & Challenges Solved
+
+- **Antimeridian-Safe Geo Bounding Boxes:** Standard `longitude BETWEEN minLon AND maxLon` fails whenever a 3D globe camera spans the 180°/-180° Pacific date line (where `minLon > maxLon`). Both `/api/v1/cities/globe` and `/api/v1/stations/nearby` normalize longitude bounds and branch SQL to `(longitude >= minLon OR longitude <= maxLon)` when crossing the antimeridian.
+- **Playable-Only Guarantee at the SQL Layer:** Filtering unplayable stations in client code breaks `meta.total` and creates half-empty pages. A shared MyBatis `<sql id="playableStationCondition">` (`EXISTS` against working, non-empty `station_streams`) guarantees exact pagination counts and ensures dead stations never surface in Discover, Globe, or Search.
+- **Resumable Per-Page Ingestion:** Syncing 100k+ stations against rate-limited third-party APIs requires fault tolerance. Each page runs in its own `TransactionTemplate` with idempotent `ON CONFLICT (external_id) DO UPDATE` upserts, catches `429 Too Many Requests` gracefully, returns `nextPage` to resume cleanly, and refreshes denormalized `cities.radio_count` automatically.
 
 ---
 
