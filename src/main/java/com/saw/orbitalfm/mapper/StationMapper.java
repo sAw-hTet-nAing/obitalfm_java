@@ -1,9 +1,9 @@
-package com.saw.obitalfm.mapper;
+package com.saw.orbitalfm.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.saw.obitalfm.model.Station;
-import com.saw.obitalfm.model.StationLanguage;
-import com.saw.obitalfm.model.dto.request.PageRequest;
+import com.saw.orbitalfm.model.Station;
+import com.saw.orbitalfm.model.StationLanguage;
+import com.saw.orbitalfm.model.dto.request.PageRequest;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -65,5 +65,5 @@ public interface StationMapper extends BaseMapper<Station> {
 
     int upsertLanguage(@Param("lang") StationLanguage lang);
 
-    int upsertCountryPopularity(@Param("popularity") com.saw.obitalfm.model.StationCountryPopularity popularity);
+    int upsertCountryPopularity(@Param("popularity") com.saw.orbitalfm.model.StationCountryPopularity popularity);
 }

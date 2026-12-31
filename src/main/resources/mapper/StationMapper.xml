@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.saw.obitalfm.mapper.StationMapper">
+<mapper namespace="com.saw.orbitalfm.mapper.StationMapper">
+
+    <sql id="playableStationCondition">
+        EXISTS (
+            SELECT 1
+            FROM station_streams ss
+            WHERE ss.station_id = s.id
+              AND COALESCE(ss.works, TRUE) = TRUE
+              AND ss.stream_url IS NOT NULL
+              AND ss.stream_url &lt;&gt; ''
+        )
+    </sql>
 
     <sql id="stationFilter">
         <where>
             s.is_active = TRUE
+            AND <include refid="playableStationCondition"/>
             <if test="search != null and !search.isEmpty()">
                 AND (
                     LOWER(s.name) LIKE CONCAT('%', #{search}, '%')
@@ -35,10 +47,18 @@
     <sql id="nearbyFilter">
         <where>
             s.is_active = TRUE
+            AND <include refid="playableStationCondition"/>
             AND s.latitude IS NOT NULL
             AND s.longitude IS NOT NULL
             AND s.latitude BETWEEN #{minLat} AND #{maxLat}
-            AND s.longitude BETWEEN #{minLon} AND #{maxLon}
+            <choose>
+                <when test="minLon &lt;= maxLon">
+                    AND s.longitude BETWEEN #{minLon} AND #{maxLon}
+                </when>
+                <otherwise>
+                    AND (s.longitude &gt;= #{minLon} OR s.longitude &lt;= #{maxLon})
+                </otherwise>
+            </choose>
             AND (
                 6371.0 * acos(
                     LEAST(
@@ -55,7 +75,7 @@
         </where>
     </sql>
 
-    <select id="getAll" resultType="com.saw.obitalfm.model.Station">
+    <select id="getAll" resultType="com.saw.orbitalfm.model.Station">
         SELECT s.*
         FROM stations s <include refid="stationFilter"/>
         ORDER BY
@@ -93,7 +113,7 @@
         FROM stations s <include refid="stationFilter"/>
     </select>
 
-    <select id="getLeaderboard" resultType="com.saw.obitalfm.model.Station">
+    <select id="getLeaderboard" resultType="com.saw.orbitalfm.model.Station">
         SELECT s.*
         FROM stations s
         <if test="countryCode != null and !countryCode.isEmpty()">
@@ -101,6 +121,7 @@
             AND LOWER(scp.country_code) = #{countryCode}
         </if>
         WHERE s.is_active = TRUE
+          AND <include refid="playableStationCondition"/>
         ORDER BY
         <if test="countryCode != null and !countryCode.isEmpty()">
             scp.popularity_score DESC,
@@ -119,9 +140,10 @@
             AND LOWER(scp.country_code) = #{countryCode}
         </if>
         WHERE s.is_active = TRUE
+          AND <include refid="playableStationCondition"/>
     </select>
 
-    <select id="getNearby" resultType="com.saw.obitalfm.model.Station">
+    <select id="getNearby" resultType="com.saw.orbitalfm.model.Station">
         SELECT s.*
         FROM stations s <include refid="nearbyFilter"/>
         ORDER BY (
@@ -147,13 +169,13 @@
         FROM stations s <include refid="nearbyFilter"/>
     </select>
 
-    <select id="getById" resultType="com.saw.obitalfm.model.Station">
+    <select id="getById" resultType="com.saw.orbitalfm.model.Station">
         SELECT *
         FROM stations
         WHERE id = #{id}
     </select>
 
-    <select id="getLanguagesByStationId" resultType="com.saw.obitalfm.model.StationLanguage">
+    <select id="getLanguagesByStationId" resultType="com.saw.orbitalfm.model.StationLanguage">
         SELECT station_id, language_code, language_name
         FROM station_languages
         WHERE station_id = #{stationId}
