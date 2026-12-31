@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.saw.obitalfm.mapper.CountryMapper">
+<mapper namespace="com.saw.orbitalfm.mapper.CountryMapper">
 
     <sql id="countryFilter">
         <where>
@@ -14,7 +14,7 @@
     </sql>
 
 
-    <select id="getAll" resultType="com.saw.obitalfm.model.Country">
+    <select id="getAll" resultType="com.saw.orbitalfm.model.Country">
         SELECT *
         FROM countries <include refid="countryFilter"/>
         ORDER BY
@@ -49,7 +49,7 @@
         FROM countries <include refid="countryFilter"/>
     </select>
 
-    <insert id="upsert" parameterType="com.saw.obitalfm.model.Country">
+    <insert id="upsert" parameterType="com.saw.orbitalfm.model.Country">
         INSERT INTO countries (
             external_id, name, code, use_state_in_city_name, radio_count, source_created_at,
             source_updated_at, updated_at
@@ -67,4 +67,23 @@
             source_updated_at = EXCLUDED.source_updated_at,
             updated_at = now()
     </insert>
+
+    <select id="getPopularCountries" resultType="com.saw.orbitalfm.model.Country">
+        SELECT c.*
+        FROM countries c
+        INNER JOIN stations s
+            ON LOWER(s.country_code) = LOWER(c.code)
+            AND s.is_active = TRUE
+        WHERE EXISTS (
+            SELECT 1
+            FROM station_streams ss
+            WHERE ss.station_id = s.id
+              AND COALESCE(ss.works, TRUE) = TRUE
+              AND ss.stream_url IS NOT NULL
+              AND ss.stream_url &lt;&gt; ''
+        )
+        GROUP BY c.id
+        ORDER BY SUM(COALESCE(s.global_popularity, 0)) DESC, c.radio_count DESC, c.name ASC
+        LIMIT #{limit}
+    </select>
 </mapper>

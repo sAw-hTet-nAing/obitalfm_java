@@ -1,4 +1,4 @@
-package com.saw.obitalfm.model.api;
+package com.saw.orbitalfm.model.api;
 
 
 import jakarta.validation.Valid;
@@ -29,7 +29,7 @@ public class ApiPageResponse<T> {
         @Min(1)
         private int page;
         @Min(1)
-        @Max(100)
+        @Max(500)
         private int limit;
         @Min(0)
         private int total;

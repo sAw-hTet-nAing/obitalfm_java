@@ -1,14 +1,14 @@
-package com.saw.obitalfm.service;
+package com.saw.orbitalfm.service;
 
-import com.saw.obitalfm.mapper.CountryMapper;
-import com.saw.obitalfm.model.Country;
-import com.saw.obitalfm.model.dto.request.PageRequest;
+import com.saw.orbitalfm.mapper.CountryMapper;
+import com.saw.orbitalfm.model.Country;
+import com.saw.orbitalfm.model.dto.request.PageRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-import static com.saw.obitalfm.util.QueryUtil.normalizeSearch;
+import static com.saw.orbitalfm.util.QueryUtil.normalizeSearch;
 
 @Service
 @RequiredArgsConstructor
@@ -25,7 +25,10 @@ public class CountryService {
         return countryMapper.countAll(normalizeSearch(search));
     }
 
-
+    public List<Country> getPopularCountries(Integer limit) {
+        int safeLimit = Math.clamp(limit != null ? limit : 10, 1, 50);
+        return countryMapper.getPopularCountries(safeLimit);
+    }
 }
 
 

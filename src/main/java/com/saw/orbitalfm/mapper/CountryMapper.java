@@ -1,8 +1,8 @@
-package com.saw.obitalfm.mapper;
+package com.saw.orbitalfm.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.saw.obitalfm.model.Country;
-import com.saw.obitalfm.model.dto.request.PageRequest;
+import com.saw.orbitalfm.model.Country;
+import com.saw.orbitalfm.model.dto.request.PageRequest;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -16,4 +16,6 @@ public interface CountryMapper extends BaseMapper<Country> {
     int countAll(@Param("search") String search);
 
     int upsert(@Param("country") Country country);
+
+    List<Country> getPopularCountries(@Param("limit") Integer limit);
 }

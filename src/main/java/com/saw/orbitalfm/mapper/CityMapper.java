@@ -1,8 +1,9 @@
-package com.saw.obitalfm.mapper;
+package com.saw.orbitalfm.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.saw.obitalfm.model.City;
-import com.saw.obitalfm.model.dto.request.PageRequest;
+import com.saw.orbitalfm.model.City;
+import com.saw.orbitalfm.model.dto.request.PageRequest;
+import com.saw.orbitalfm.model.dto.response.CityBeaconResponse;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -18,4 +19,8 @@ public interface CityMapper extends BaseMapper<City> {
     int refreshRadioCounts();
 
     int upsert(@Param("city") City city);
+
+    List<CityBeaconResponse> getGlobeCities(@Param("minLat") Double minLat, @Param("maxLat") Double maxLat, @Param("minLon") Double minLon, @Param("maxLon") Double maxLon, @Param("limit") Integer limit);
+
+    List<CityBeaconResponse> getPopularCities(@Param("limit") Integer limit);
 }

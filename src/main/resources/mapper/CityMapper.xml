@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.saw.obitalfm.mapper.CityMapper">
+<mapper namespace="com.saw.orbitalfm.mapper.CityMapper">
     <sql id="cityFilter">
         <where>
             <if test="stateId != null">
@@ -15,11 +15,19 @@
 
     <update id="refreshRadioCounts">
         WITH counts AS (
-            SELECT city_external_id, COUNT(*) AS radio_count
-            FROM stations
-            WHERE is_active = TRUE
-                AND city_external_id IS NOT NULL
-            GROUP BY city_external_id
+            SELECT s.city_external_id, COUNT(*) AS radio_count
+            FROM stations s
+            WHERE s.is_active = TRUE
+                AND s.city_external_id IS NOT NULL
+                AND EXISTS (
+                    SELECT 1
+                    FROM station_streams ss
+                    WHERE ss.station_id = s.id
+                      AND COALESCE(ss.works, TRUE) = TRUE
+                      AND ss.stream_url IS NOT NULL
+                      AND ss.stream_url &lt;&gt; ''
+                )
+            GROUP BY s.city_external_id
         )
         UPDATE cities c
         SET radio_count = COALESCE(counts.radio_count, 0),
@@ -31,7 +39,7 @@
         FROM COALESCE(counts.radio_count, 0);
     </update>
 
-    <select id="getAllCitiesByStateId" resultType="com.saw.obitalfm.model.City">
+    <select id="getAllCitiesByStateId" resultType="com.saw.orbitalfm.model.City">
         SELECT *
         FROM cities <include refid="cityFilter"/>
         ORDER BY
@@ -60,7 +68,7 @@
         FROM cities <include refid="cityFilter"/>
     </select>
 
-    <insert id="upsert" parameterType="com.saw.obitalfm.model.City">
+    <insert id="upsert" parameterType="com.saw.orbitalfm.model.City">
         INSERT INTO cities (
             external_id, state_id, name, latitude, longitude, state_name, country_name,
             source_created_at, source_updated_at, updated_at
@@ -81,4 +89,57 @@
             source_updated_at = EXCLUDED.source_updated_at,
             updated_at = NOW()
     </insert>
+
+
+    <select id="getGlobeCities" resultType="com.saw.orbitalfm.model.dto.response.CityBeaconResponse">
+        SELECT external_id AS city_external_id, cities.name, cities.country_name, cities.latitude,
+            cities.longitude, cities.radio_count
+        FROM cities
+        <where>
+            radio_count &gt; 0
+            AND latitude IS NOT NULL
+            AND longitude IS NOT NULL
+            <if test="minLat != null and maxLat != null">
+                AND latitude BETWEEN #{minLat} AND #{maxLat}
+            </if>
+            <if test="minLon != null and maxLon != null">
+                <choose>
+                    <when test="minLon lte maxLon">
+                        AND longitude BETWEEN #{minLon} AND #{maxLon}
+                    </when>
+                    <otherwise>
+                        AND (longitude &gt;= #{minLon} OR longitude &lt;= #{maxLon})
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+        ORDER BY radio_count DESC,
+            name ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="getPopularCities" resultType="com.saw.orbitalfm.model.dto.response.CityBeaconResponse">
+        SELECT
+            c.external_id AS city_external_id,
+            c.name,
+            c.country_name,
+            c.latitude,
+            c.longitude,
+            c.radio_count
+        FROM cities c
+        INNER JOIN stations s
+            ON s.city_external_id = c.external_id
+            AND s.is_active = TRUE
+        WHERE EXISTS (
+            SELECT 1
+            FROM station_streams ss
+            WHERE ss.station_id = s.id
+              AND COALESCE(ss.works, TRUE) = TRUE
+              AND ss.stream_url IS NOT NULL
+              AND ss.stream_url &lt;&gt; ''
+        )
+        GROUP BY c.id, c.external_id, c.name, c.country_name, c.latitude, c.longitude, c.radio_count
+        ORDER BY SUM(COALESCE(s.global_popularity, 0)) DESC, c.radio_count DESC, c.name ASC
+        LIMIT #{limit}
+    </select>
 </mapper>

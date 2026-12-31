@@ -1,9 +1,9 @@
-package com.saw.obitalfm.controller;
+package com.saw.orbitalfm.controller;
 
-import com.saw.obitalfm.model.Country;
-import com.saw.obitalfm.model.api.ApiPageResponse;
-import com.saw.obitalfm.model.dto.request.PageRequest;
-import com.saw.obitalfm.service.CountryService;
+import com.saw.orbitalfm.model.Country;
+import com.saw.orbitalfm.model.api.ApiPageResponse;
+import com.saw.orbitalfm.model.dto.request.PageRequest;
+import com.saw.orbitalfm.service.CountryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -47,6 +47,29 @@ public class CountryController {
                         .limit(page.getSize())
                         .total(total)
                         .totalPages(totalPages)
+                        .build())
+                .build();
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/popular")
+    @Operation(summary = "Get popular countries by station popularity", description = "Retrieve top countries ranked by total global popularity of their active radio stations.")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved popular countries.")
+    public ResponseEntity<ApiPageResponse<Country>> getPopularCountries(
+            @Parameter(description = "Maximum number of countries to return (1-50)")
+            @RequestParam(value = "limit", required = false, defaultValue = "10") Integer limit
+    ) {
+        int safeLimit = Math.clamp(limit != null ? limit : 10, 1, 50);
+        List<Country> countries = countryService.getPopularCountries(safeLimit);
+
+        ApiPageResponse<Country> response = ApiPageResponse.<Country>builder()
+                .data(countries)
+                .meta(ApiPageResponse.Meta.builder()
+                        .page(1)
+                        .limit(safeLimit)
+                        .total(countries.size())
+                        .totalPages(countries.isEmpty() ? 0 : 1)
                         .build())
                 .build();
 
