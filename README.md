@@ -14,6 +14,14 @@ OrbitalFM Backend powers the **[OrbitalFM iOS & iPadOS App](https://github.com/s
 
 ---
 
+## Interactive API Preview (Swagger UI / OpenAPI 3.1)
+
+<p align="center">
+  <img src="docs/screenshots/swagger_ui.png" width="100%" alt="OrbitalFM Swagger UI — OpenAPI 3.1" />
+</p>
+
+---
+
 ## Architecture
 
 ```text
